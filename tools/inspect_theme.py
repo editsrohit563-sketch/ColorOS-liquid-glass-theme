@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import re
 import sys
 import zipfile
 from pathlib import PurePosixPath
@@ -25,8 +26,18 @@ MAX_NESTED_MEMBERS = 10_000
 
 
 def _safe_name(name: str) -> bool:
-    path = PurePosixPath(name)
-    return not path.is_absolute() and ".." not in path.parts
+    # ZIP paths conventionally use '/', but reject Windows-style traversal too.
+    normalized = name.replace("\\", "/")
+    path = PurePosixPath(normalized)
+    first_part = path.parts[0] if path.parts else ""
+    return (
+        "\x00" not in name
+        and not path.is_absolute()
+        and not normalized.startswith("//")
+        and not re.match(r"^[A-Za-z]:", normalized)
+        and not re.fullmatch(r"[A-Za-z]:", first_part)
+        and ".." not in path.parts
+    )
 
 
 def _xml_summary(raw: bytes) -> dict[str, Any]:
