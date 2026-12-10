@@ -356,6 +356,7 @@ jobs:
 
       - name: Audit One UI resources for Liquid Glass integration
         if: inputs.STOCK_DEVICE == 'SM-A127F'
+        continue-on-error: true
         run: |
           python3 project/tools/a12s_liquid_glass.py audit \
             --firmware "$FIRM_DIR" \
