@@ -9,7 +9,6 @@ REPORT="$REPORT_DIR/toolchain-check.txt"
 : > "$REPORT"
 
 missing=0
-warn=0
 {
   echo "A12s Liquid Glass build-toolchain preflight"
   echo "Project root: $PROJECT_ROOT"
@@ -92,9 +91,9 @@ bundled_files=(
 )
 for path in "${bundled_files[@]}"; do
   if [[ -f "$PROJECT_ROOT/$path" ]]; then
-    printf 'OK      %s\\n' "$path" | tee -a "$REPORT"
+    printf 'OK      %s\n' "$path" | tee -a "$REPORT"
   else
-    printf 'MISSING %s\\n' "$path" | tee -a "$REPORT"
+    printf 'MISSING %s\n' "$path" | tee -a "$REPORT"
     missing=$((missing + 1))
   fi
 done
