@@ -263,8 +263,8 @@ jobs:
       - name: Install Dependencies.
         run: |
           sudo apt update
-          sudo apt install -y p7zip-full lz4 liblz4-1 liblz4-dev libzstd1 libzstd-dev build-essential android-sdk-libsparse-utils \
-              f2fs-tools fuse2fs fuse3 e2fsprogs python3 python3-pip zipalign unzip jq perl xxd kmod erofs-utils curl wget brotli pv bc
+          sudo apt install -y p7zip-full zip lz4 zstd liblz4-1 liblz4-dev libzstd1 libzstd-dev build-essential android-sdk-libsparse-utils \
+              f2fs-tools fuse2fs fuse3 e2fsprogs python3 python3-pip zipalign unzip jq perl xxd kmod erofs-utils curl wget brotli pv bc git
           # f2fs kernel module is only needed to mount f2fs images; the package does not exist for every runner kernel
           sudo apt install -y "linux-modules-extra-$(uname -r)" || echo "linux-modules-extra-$(uname -r) not available, continuing"
           sudo modprobe f2fs || true
