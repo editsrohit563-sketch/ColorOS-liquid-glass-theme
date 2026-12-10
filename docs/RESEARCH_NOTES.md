@@ -146,3 +146,31 @@ Continue with:
 1. Search for an author-authorized or openly licensed ColorOS 17 sample template.
 2. Establish the exact Theme Store import route and version behavior on RMX5264 before testing.
 3. If no compatible template is found, build only documented Flux-customizable parts (wallpaper, lock screen, widgets, AOD, home screen, icons) and treat Control Center asset-level theming as unverified.
+
+
+## Public candidate audit (2026-12-10, second pass)
+
+This pass checked repository metadata, recursive Git trees, README instructions, and available device-test notes for two additional public candidates. The checks were read-only; no third-party archive or asset was copied into this project.
+
+### Candidate: YL1526/ColorOS17-Theme-Studio
+
+- Repository: https://github.com/YL1526/ColorOS17-Theme-Studio
+- GitHub metadata reports no repository license. The recursive public tree contains no LICENSE file and no committed `.theme` file. The README describes a `templates/` directory that is populated by the user, but that directory/sample is not present in the public tree.
+- The README says the application needs an existing real ColorOS 17 theme as its input. It documents a local Python 3.10+ / Pillow application, not a hosted build service.
+- Decision: **not an eligible template source**. Do not copy its code/assets without permission or a license; do not treat the builder as a template or as evidence of RMX5264 import compatibility.
+
+### Candidate: SayanthRock/Coloros-themes
+
+- Repository: https://github.com/SayanthRock/Coloros-themes
+- GitHub metadata reports an MIT license for the repository. Its README describes a root/module-oriented customization project (Magisk, KernelSU, APatch, systemless overlays, and an LSPosed helper), which conflicts with this project's no-root/no-LSPosed requirements.
+- Its recursive public tree contains no `.theme` archive. The documented inspected packages are described in the README, but no corresponding downloadable `.theme` file appears in the tree. The device test matrix lists generic pending entries and does not establish RMX5264 / Realme UI 7 / ColorOS 17 testing.
+- Decision: **not an eligible template source**. The repository license does not establish rights to third-party theme assets mentioned by the project, and the project architecture is out of scope. No code or assets were copied.
+
+### Official and legacy developer material
+
+The official Realme UI 7 manual remains the strongest evidence for the supported Flux customization surface, but it does not document user-authored archive import or Control Center restyling. OPPO's public theme-developer page advertises downloadable design templates for a 2020-era submission process; it is not evidence of a current ColorOS 17 runtime `.theme` archive schema or RMX5264 compatibility:
+https://developers.oppomobile.com/home/theme
+
+### Outcome and next gate
+
+No candidate in this pass supplies all three required items: (1) an actual publicly accessible ColorOS 17 `.theme` template, (2) clear permission/license for that specific template and its assets, and (3) credible evidence of acceptance on RMX5264 running the owner's Realme UI 7 build. No theme build was attempted. Continue to prioritize a theme whose author explicitly permits reuse or an openly licensed sample whose archive itself is included; separately establish the exact target Theme Store version/import behavior before any device test.
