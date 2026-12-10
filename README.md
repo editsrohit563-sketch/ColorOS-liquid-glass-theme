@@ -42,3 +42,12 @@ It reports archive entries, nested ZIP archives, and parseable XML files. It is 
 ## Compatibility policy
 
 A package is considered compatible only after its format and import path are established and it has been tested on the target device. Build success alone does not prove Theme Store acceptance or correct SystemUI rendering.
+
+
+## Latest engineering progress (2026-12-10)
+
+- The read-only inspector now identifies ZIP-based nested theme subpackages (including subpackages without filename extensions), inventories their members, and summarizes XML metadata.
+- Automated tests cover outer archive parsing, theme metadata, nested package inspection, unsafe paths, and invalid ZIP files.
+- GitHub Actions CI has passed for the nested-package inspector test update.
+- Official realme UI 7.0 documentation has been reviewed. Flux theme customization is documented for wallpapers, lock screen, home screen, widgets, and AOD; Control Center restyling and public third-party import are not documented there.
+- No installable RMX5264 theme has been built. A lawful compatible source template and verified import path remain the gating requirements.
