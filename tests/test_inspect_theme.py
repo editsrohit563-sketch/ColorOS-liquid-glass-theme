@@ -1,4 +1,4 @@
-import json
+import io
 import tempfile
 import unittest
 import zipfile
@@ -18,17 +18,35 @@ class InspectArchiveTests(unittest.TestCase):
         self.addCleanup(path.unlink, missing_ok=True)
         return str(path)
 
+    def make_nested_package(self):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as package:
+            package.writestr("assets/colors.xml", "<resources><color name='accent'>#112233</color></resources>")
+            package.writestr("res/drawable-xxhdpi/panel.png", b"placeholder")
+        return buffer.getvalue()
+
     def test_lists_members_and_parses_xml(self):
         path = self.make_archive({
-            "themeInfo.xml": "<theme name='Demo'/>",
+            "themeInfo.xml": "<themeInfo><Summary>Demo theme</Summary></themeInfo>",
             "wallpaper/main.jpg": "not-a-real-image",
             "nested/package.theme": "placeholder",
         })
         result = inspect_archive(path)
         self.assertTrue(result["valid_zip"])
         self.assertEqual(result["member_count"], 3)
-        self.assertEqual(result["xml_files"][0]["root_tag"], "theme")
+        self.assertEqual(result["theme_info"]["metadata"]["Summary"], "Demo theme")
         self.assertIn("nested/package.theme", result["nested_archives"])
+
+    def test_inspects_zip_subpackage_without_extension(self):
+        path = self.make_archive({
+            "com.android.systemui": self.make_nested_package(),
+        })
+        result = inspect_archive(path)
+        self.assertEqual(len(result["packages"]), 1)
+        package = result["packages"][0]
+        self.assertEqual(package["path"], "com.android.systemui")
+        self.assertIn("assets/colors.xml", package["members"])
+        self.assertEqual(package["xml_files"][0]["root_tag"], "resources")
 
     def test_reports_unsafe_paths(self):
         path = self.make_archive({"../escape.txt": "blocked"})
