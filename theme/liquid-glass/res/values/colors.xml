@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="liquid_glass_surface">#B31C2633</color>
+    <color name="liquid_glass_surface_light">#99FFFFFF</color>
+    <color name="liquid_glass_surface_dark">#CC101923</color>
+    <color name="liquid_glass_outline">#66FFFFFF</color>
+    <color name="liquid_glass_highlight">#CCFFFFFF</color>
+    <color name="liquid_glass_shadow">#66000000</color>
+    <color name="liquid_glass_accent">#FFB9DDFB</color>
+    <color name="liquid_glass_text_primary">#FFFFFFFF</color>
+    <color name="liquid_glass_text_secondary">#D9FFFFFF</color>
+</resources>
