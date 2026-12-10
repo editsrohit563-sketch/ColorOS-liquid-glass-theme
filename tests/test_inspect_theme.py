@@ -53,6 +53,18 @@ class InspectArchiveTests(unittest.TestCase):
         result = inspect_archive(path)
         self.assertEqual(result["unsafe_paths"], ["../escape.txt"])
 
+    def test_rejects_windows_style_traversal_and_drive_paths(self):
+        path = self.make_archive({
+            r"..\escape.txt": "blocked",
+            "C:/Windows/system.ini": "blocked",
+            "safe/file.txt": "allowed",
+        })
+        result = inspect_archive(path)
+        self.assertCountEqual(
+            result["unsafe_paths"],
+            [r"..\escape.txt", "C:/Windows/system.ini"],
+        )
+
     def test_invalid_zip_is_reported(self):
         with tempfile.NamedTemporaryFile(suffix=".zip") as temp:
             temp.write(b"not a zip")
