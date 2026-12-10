@@ -274,9 +274,9 @@ jobs:
 
       - name: Validate complete build toolchain
         run: |
-          PROJECT_ROOT="$(pwd)" \\
-          APKTOOL="$APKTOOL" \\
-          REPORT_DIR="$WORK_DIR/toolchain-report" \\
+          PROJECT_ROOT="$(pwd)" \
+          APKTOOL="$APKTOOL" \
+          REPORT_DIR="$WORK_DIR/toolchain-report" \
             bash project/tools/check_build_tools.sh
 
       - name: Upload build toolchain report
