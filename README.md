@@ -58,3 +58,11 @@ A package is considered compatible only after its format and import path are est
 - The inspector now rejects ZIP member paths that use Windows-style traversal separators, absolute/UNC paths, drive-letter paths, and embedded NUL characters, in addition to POSIX-style traversal.
 - A regression test covers Windows traversal and drive-letter paths.
 - GitHub Actions run #8 executed the unit-test step successfully after this change.
+
+
+## Additional research update (2026-12-10)
+
+- Official realme UI 7 marketing confirms built-in Light Glass styling and a Misty Glass Control Center.
+- The official manual documents Flux customization for lock screen, home screen, wallpaper, widgets, and AOD, but does not document third-party `.theme` import or Control Center restyling.
+- The researched third-party ColorOS 17 Theme Studio requires a real `.theme` template; its public repository does not include one. Its local builder is not a ready-made hosted build service.
+- No lawful public template with confirmed RMX5264 compatibility has been found yet. See `docs/RESEARCH_NOTES.md` for sources and boundaries.
