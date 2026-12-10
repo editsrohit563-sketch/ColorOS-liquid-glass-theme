@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Read-only inspector for ZIP-based theme packages.
+"""Read-only inspector for ZIP-based ColorOS-style theme packages.
 
-The tool never extracts archive members. It lists paths, detects nested ZIP
-files, and summarizes parseable XML files while enforcing size limits.
+No archive members are extracted. The tool inventories top-level files,
+recognizes ZIP-based nested packages, and parses small XML metadata files.
 Only Python's standard library is required.
 """
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import sys
 import zipfile
@@ -18,11 +19,70 @@ from xml.etree import ElementTree
 MAX_MEMBERS = 20_000
 MAX_XML_BYTES = 2_000_000
 MAX_TOTAL_UNCOMPRESSED = 2_000_000_000
+MAX_NESTED_PACKAGES = 100
+MAX_NESTED_BYTES = 64_000_000
+MAX_NESTED_MEMBERS = 10_000
 
 
 def _safe_name(name: str) -> bool:
     path = PurePosixPath(name)
     return not path.is_absolute() and ".." not in path.parts
+
+
+def _xml_summary(raw: bytes) -> dict[str, Any]:
+    root = ElementTree.fromstring(raw)
+    summary: dict[str, Any] = {
+        "root_tag": root.tag,
+        "root_attributes": root.attrib,
+    }
+    if root.tag.lower().endswith("themeinfo"):
+        summary["metadata"] = {
+            child.tag: (child.text or "").strip()
+            for child in root
+            if child.text and child.text.strip()
+        }
+    return summary
+
+
+def _inspect_nested(name: str, raw: bytes) -> dict[str, Any]:
+    result: dict[str, Any] = {
+        "path": name,
+        "valid_zip": False,
+        "member_count": 0,
+        "members": [],
+        "xml_files": [],
+        "errors": [],
+    }
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            infos = archive.infolist()
+            result["valid_zip"] = True
+            result["member_count"] = len(infos)
+            if len(infos) > MAX_NESTED_MEMBERS:
+                result["errors"].append("Nested member count exceeds safety limit.")
+                return result
+            if sum(item.file_size for item in infos) > MAX_NESTED_BYTES:
+                result["errors"].append("Nested uncompressed size exceeds safety limit.")
+                return result
+            for info in infos:
+                result["members"].append(info.filename)
+                if not _safe_name(info.filename):
+                    result["errors"].append(f"Unsafe nested path: {info.filename}")
+                    continue
+                if info.filename.lower().endswith(".xml") and info.file_size <= MAX_XML_BYTES:
+                    try:
+                        result["xml_files"].append({
+                            "path": info.filename,
+                            **_xml_summary(archive.read(info)),
+                        })
+                    except (ElementTree.ParseError, OSError, RuntimeError) as exc:
+                        result["xml_files"].append({
+                            "path": info.filename,
+                            "parse_error": str(exc),
+                        })
+    except (zipfile.BadZipFile, OSError, ValueError) as exc:
+        result["errors"].append(str(exc))
+    return result
 
 
 def inspect_archive(path: str) -> dict[str, Any]:
@@ -33,7 +93,9 @@ def inspect_archive(path: str) -> dict[str, Any]:
         "total_uncompressed_bytes": 0,
         "unsafe_paths": [],
         "nested_archives": [],
+        "packages": [],
         "xml_files": [],
+        "theme_info": None,
         "errors": [],
     }
 
@@ -57,6 +119,7 @@ def inspect_archive(path: str) -> dict[str, Any]:
                 )
                 return report
 
+            nested_count = 0
             for info in infos:
                 name = info.filename
                 if not _safe_name(name):
@@ -68,18 +131,26 @@ def inspect_archive(path: str) -> dict[str, Any]:
 
                 if name.lower().endswith(".xml") and info.file_size <= MAX_XML_BYTES:
                     try:
-                        raw = archive.read(info)
-                        root = ElementTree.fromstring(raw)
-                        report["xml_files"].append({
-                            "path": name,
-                            "root_tag": root.tag,
-                            "root_attributes": root.attrib,
-                        })
+                        summary = {"path": name, **_xml_summary(archive.read(info))}
+                        report["xml_files"].append(summary)
+                        if name.lower() == "themeinfo.xml":
+                            report["theme_info"] = summary
                     except (ElementTree.ParseError, OSError, RuntimeError) as exc:
                         report["xml_files"].append({
                             "path": name,
                             "parse_error": str(exc),
                         })
+
+                # ColorOS theme subpackages may be ZIP files without a suffix.
+                if (not info.is_dir() and info.file_size <= MAX_NESTED_BYTES
+                        and nested_count < MAX_NESTED_PACKAGES):
+                    try:
+                        raw = archive.read(info)
+                        if raw.startswith(b"PK") and zipfile.is_zipfile(io.BytesIO(raw)):
+                            report["packages"].append(_inspect_nested(name, raw))
+                            nested_count += 1
+                    except (OSError, RuntimeError, zipfile.BadZipFile):
+                        continue
 
     except (zipfile.BadZipFile, OSError, ValueError) as exc:
         report["errors"].append(str(exc))
