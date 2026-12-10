@@ -78,9 +78,9 @@ def audit(firmware: Path, apktool: str, output: Path) -> dict:
             framework_dir = temp / "framework"
             framework_dir.mkdir()
             if framework:
-                run([apktool, "if", "-p", str(framework_dir), str(framework)])
+                run(["java", "-jar", apktool, "if", "-p", str(framework_dir), str(framework)])
             decoded = temp / "decoded"
-            run([apktool, "d", "-f", "-s", "-p", str(framework_dir),
+            run(["java", "-jar", apktool, "d", "-f", "-s", "-p", str(framework_dir),
                  "-o", str(decoded), str(apk)])
             resources = resource_inventory(decoded)
             report["targets"][target] = {
