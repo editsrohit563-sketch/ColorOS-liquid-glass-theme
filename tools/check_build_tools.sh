@@ -21,7 +21,7 @@ warn=0
 required_commands=(
   java python3 git curl wget 7z zip lz4 zstd simg2img img2simg
   mkfs.erofs fsck.erofs mkfs.f2fs fuse2fs e2fsck
-  zipalign unzip jq perl xxd modprobe brotli pv bc sha256sum
+  zipalign unzip jq perl xxd modprobe brotli pv bc sha256sum file xz mount mountpoint
 )
 
 for cmd in "${required_commands[@]}"; do
@@ -66,6 +66,35 @@ for path in scripts/ProjectDozG.sh scripts/device_utils.sh scripts/debloat.sh in
     echo "OK      $path" | tee -a "$REPORT"
   else
     echo "MISSING $path" | tee -a "$REPORT"
+    missing=$((missing + 1))
+  fi
+done
+
+echo | tee -a "$REPORT"
+echo "[ProjectDozG bundled tool binaries]" | tee -a "$REPORT"
+bundled_files=(
+  "external-bin/java/apktool.jar"
+  "external-bin/java/omc-decoder.jar"
+  "external-bin/lp/lpmake"
+  "external-bin/lp/lpunpack"
+  "external-bin/ext4/make_ext4fs"
+  "external-bin/f2fs-tools/mkfs.f2fs"
+  "external-bin/f2fs-tools/sload.f2fs"
+  "external-bin/erofs-utils/mkfs.erofs"
+  "external-bin/erofs-utils/extract.erofs"
+  "external-bin/py_scripts/imgextractor.py"
+  "external-bin/py_scripts/sdat2img.py"
+  "external-bin/samloader/samloader"
+  "external-bin/signapk/signapk.jar"
+  "external-bin/signapk/apksigner.jar"
+  "external-bin/AIK/unpackimg.sh"
+  "external-bin/AIK/repackimg.sh"
+)
+for path in "${bundled_files[@]}"; do
+  if [[ -f "$PROJECT_ROOT/$path" ]]; then
+    printf 'OK      %s\\n' "$path" | tee -a "$REPORT"
+  else
+    printf 'MISSING %s\\n' "$path" | tee -a "$REPORT"
     missing=$((missing + 1))
   fi
 done
