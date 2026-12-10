@@ -1,0 +1,44 @@
+# ColorOS Liquid Glass Theme
+
+An experimental, no-root theme project for investigating and building a Liquid Glass-inspired visual theme for the Realme Narzo 90x 5G (RMX5264) running ColorOS 17.
+
+## Project status
+
+**Research and tooling scaffold only.** This repository does not yet contain an installable theme package.
+
+### Target appearance
+- Frosted/translucent panels and cards
+- Coordinated quick-settings and media-player artwork
+- Matching lock-screen, notification, wallpaper, and icon styling
+- A consistent glass-inspired visual language
+
+### Non-negotiable constraints
+- No root, bootloader unlock, LSPosed, or SystemUI patching
+- Prefer the official Realme/ColorOS theme application path
+- Do not assume that a generic ColorOS theme package is compatible with this exact Realme device
+- Do not claim that a visual asset can change system blur, layout, or animations unless verified on-device
+
+## Repository layout
+
+- `docs/RESEARCH_NOTES.md` — verified facts, open questions, and compatibility boundaries
+- `tools/inspect_theme.py` — safe, read-only archive inspection utility
+- `tests/` — automated tests for the inspector
+- `.github/workflows/ci.yml` — runs tests on pushes and pull requests
+
+## Theme input
+
+A genuine, legally usable ColorOS 17 theme/template is still required before a device-specific package can be built. Do not use an arbitrary Xiaomi `.mtz` or an unrelated vendor theme as if it were a compatible ColorOS package.
+
+## Inspecting a theme archive
+
+The inspector uses only the Python standard library and does not extract files:
+
+```bash
+python tools/inspect_theme.py path/to/theme-file
+```
+
+It reports archive entries, nested ZIP archives, and parseable XML files. It is an analysis tool, not a theme compiler.
+
+## Compatibility policy
+
+A package is considered compatible only after its format and import path are established and it has been tested on the target device. Build success alone does not prove Theme Store acceptance or correct SystemUI rendering.
