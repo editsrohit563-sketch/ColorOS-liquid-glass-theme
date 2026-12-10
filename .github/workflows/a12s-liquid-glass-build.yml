@@ -272,6 +272,21 @@ jobs:
           pip install --break-system-packages -r GoFileDownloader/requirements.txt
           mkdir -p "$FIRM_DIR" "$OUT_DIR" "$WORK_DIR"
 
+      - name: Validate complete build toolchain
+        run: |
+          PROJECT_ROOT="$(pwd)" \\
+          APKTOOL="$APKTOOL" \\
+          REPORT_DIR="$WORK_DIR/toolchain-report" \\
+            bash project/tools/check_build_tools.sh
+
+      - name: Upload build toolchain report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a12s-liquid-glass-toolchain-report
+          path: ${{ env.WORK_DIR }}/toolchain-report/
+          if-no-files-found: warn
+
       - name: Download firmware ▶️ ${{ inputs.TARGET_DEVICE }} - ${{ inputs.TARGET_DEVICE_CSC_OR_DOWNLOAD_LINK }}
         run: |
           source "$(pwd)/scripts/ProjectDozG.sh"
