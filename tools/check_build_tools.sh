@@ -19,7 +19,7 @@ warn=0
 } | tee -a "$REPORT"
 
 required_commands=(
-  java python3 git curl wget 7z lz4 zstd simg2img img2simg
+  java python3 git curl wget 7z zip lz4 zstd simg2img img2simg
   mkfs.erofs fsck.erofs mkfs.f2fs fuse2fs e2fsck
   zipalign unzip jq perl xxd modprobe brotli pv bc sha256sum
 )
