@@ -30,7 +30,7 @@ module is optional for builds that do not need to mount F2FS images.
 
 `tools/check_build_tools.sh` runs before firmware download. It checks required
 commands, Java version, the APKTool JAR, expected ProjectDozG checkout files,
-and Python package consistency. It writes
+Python package consistency, and the actual bundled ProjectDozG binaries\n(`lpmake`, `lpunpack`, `make_ext4fs`, `mkfs.f2fs`, `sload.f2fs`, EROFS tools,\nfirmware decoder scripts, samloader, signing JARs, and Android Image Kitchen scripts).\nIt writes
 `toolchain-report/toolchain-check.txt` for upload as a GitHub Actions artifact.
 
 A successful preflight means the declared tools are present. It does not prove
