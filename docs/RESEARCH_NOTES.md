@@ -102,3 +102,47 @@ Critical limitation: the builder requires a valid theme template. It does not es
 ## Inspector path-validation hardening (2026-12-10)
 
 The archive inspector's path policy now normalizes backslashes before checking path components. It rejects parent-directory traversal using either slash convention, absolute and UNC paths, drive-letter paths, and embedded NUL characters. This is defensive validation only: the inspector still does not extract archive members or install packages. A regression test covers Windows-style traversal and drive paths; GitHub Actions run #8 completed the unit-test step successfully.
+
+
+## Additional web research: Realme UI 7 and ColorOS 17 theme tooling (2026-12-10)
+
+### Official Realme UI 7 visual baseline
+
+Realme's official realme UI 7 page advertises Light Glass visual design with transparency and soft blur layers, and Misty Glass Control Center with a frosted-glass background.
+
+Source: https://www.realme.com/in/realme-ui-7
+
+This establishes a built-in glass visual treatment in the target software family. It does not establish that third-party themes can alter Control Center geometry, tile arrangement, slider shape, or blur parameters.
+
+The realme UI 7 manual documents Flux theme editing for wallpaper, display style, widgets, Always-On Display, Lock screen, and Home screen. It notes that customization availability varies by theme/device. It does not document user-authored .theme import or Control Center restyling through Flux.
+
+Source: https://image01.realme.net/general/20251222/1766367044320e685db6f93624f6ca164990cc19c1237.pdf
+
+### Third-party ColorOS 17 Theme Studio: source inspection
+
+Repository: https://github.com/YL1526/ColorOS17-Theme-Studio
+
+The README and source describe a local Python/Pillow application with a local HTTP server, a .theme template directory, and an export/build flow. The source expects existing .theme files under a templates directory; the inspected public repository root did not contain a bundled templates directory or sample .theme file. It is a builder reference, not a ready-made theme/template download.
+
+The README documents replacing wallpapers, icons, color resources, and selected images in a supplied template, then repacking. It describes a ZIP container with themeInfo.xml and nested ZIP packages, including a SystemUI package. This is reverse-engineered third-party evidence, not an official Realme package specification.
+
+The inspected repository root has no visible LICENSE file. Do not copy its implementation or use its assets commercially without explicit permission or a suitable license. This project continues with independently authored inspection code.
+
+The builder's documented startup is a local server (python server.py) and its source uses local filesystem directories for templates, uploads, and output. It is not a hosted build service as-is. Adapting the workflow to GitHub Actions would require a lawful template input and separate implementation/permission review; it cannot produce a theme without the template.
+
+### Theme Store import compatibility warning
+
+OPPO support guidance says theme formats are not universal across ColorOS versions and copying theme files into storage may fail on newer Theme Store versions. These are general support statements, not proof of RMX5264 behavior.
+
+Sources:
+- https://oppo-parts.trackit.co.in/support/unable-to-apply-a-theme-in-theme-store
+- https://oppo-parts.trackit.co.in/support/unable-to-apply-a-theme-in-the-theme-store-if-copy-it-to-the-phone-folder-directly
+
+### Search outcome and current decision
+
+No lawful, publicly downloadable ColorOS 17 .theme template with confirmed RMX5264 / Realme UI 7 compatibility was located in this research pass. The ColorOS17 Theme Studio repository itself does not supply its required template. Do not fabricate a template or treat an arbitrary theme as compatible.
+
+Continue with:
+1. Search for an author-authorized or openly licensed ColorOS 17 sample template.
+2. Establish the exact Theme Store import route and version behavior on RMX5264 before testing.
+3. If no compatible template is found, build only documented Flux-customizable parts (wallpaper, lock screen, widgets, AOD, home screen, icons) and treat Control Center asset-level theming as unverified.
