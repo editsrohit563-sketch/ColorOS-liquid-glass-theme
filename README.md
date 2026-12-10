@@ -66,3 +66,8 @@ A package is considered compatible only after its format and import path are est
 - The official manual documents Flux customization for lock screen, home screen, wallpaper, widgets, and AOD, but does not document third-party `.theme` import or Control Center restyling.
 - The researched third-party ColorOS 17 Theme Studio requires a real `.theme` template; its public repository does not include one. Its local builder is not a ready-made hosted build service.
 - No lawful public template with confirmed RMX5264 compatibility has been found yet. See `docs/RESEARCH_NOTES.md` for sources and boundaries.
+
+
+## Public template audit (2026-12-10)
+
+A second read-only audit checked two more public GitHub candidates. ColorOS17-Theme-Studio has no visible license and ships no template archive; Coloros-themes has an MIT repository license but no committed `.theme` archive, uses root/LSPosed-oriented workflows, and has no RMX5264 test evidence. Neither is an eligible source template. No package was built. See [research notes](docs/RESEARCH_NOTES.md) for the candidate-by-candidate evidence and remaining gates.
