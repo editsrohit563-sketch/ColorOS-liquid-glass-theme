@@ -97,3 +97,8 @@ Critical limitation: the builder requires a valid theme template. It does not es
 1. Build an independent, read-only inspector for the outer theme ZIP and nested package ZIPs. This has now been implemented in tools/inspect_theme.py.
 2. Add tests using synthetic ZIP fixtures so the inspector can be validated without a proprietary or device-specific theme file.
 3. Do not claim a buildable/installable Liquid Glass theme until a lawful compatible template and the RMX5264 import path are established.
+
+
+## Inspector path-validation hardening (2026-12-10)
+
+The archive inspector's path policy now normalizes backslashes before checking path components. It rejects parent-directory traversal using either slash convention, absolute and UNC paths, drive-letter paths, and embedded NUL characters. This is defensive validation only: the inspector still does not extract archive members or install packages. A regression test covers Windows-style traversal and drive paths; GitHub Actions run #8 completed the unit-test step successfully.
