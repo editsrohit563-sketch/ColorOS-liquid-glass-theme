@@ -51,3 +51,10 @@ A package is considered compatible only after its format and import path are est
 - GitHub Actions CI has passed for the nested-package inspector test update.
 - Official realme UI 7.0 documentation has been reviewed. Flux theme customization is documented for wallpapers, lock screen, home screen, widgets, and AOD; Control Center restyling and public third-party import are not documented there.
 - No installable RMX5264 theme has been built. A lawful compatible source template and verified import path remain the gating requirements.
+
+
+## Archive-safety improvement (2026-12-10)
+
+- The inspector now rejects ZIP member paths that use Windows-style traversal separators, absolute/UNC paths, drive-letter paths, and embedded NUL characters, in addition to POSIX-style traversal.
+- A regression test covers Windows traversal and drive-letter paths.
+- GitHub Actions run #8 executed the unit-test step successfully after this change.
