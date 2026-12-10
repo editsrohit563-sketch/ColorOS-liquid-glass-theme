@@ -354,6 +354,22 @@ jobs:
               mv -f "$WORK_DIR/ssrm.jar" "$FIRM_DIR/system/system/framework/"
           fi
 
+      - name: Audit One UI resources for Liquid Glass integration
+        if: inputs.STOCK_DEVICE == 'SM-A127F'
+        run: |
+          python3 project/tools/a12s_liquid_glass.py audit \
+            --firmware "$FIRM_DIR" \
+            --apktool "$APKTOOL" \
+            --out "$WORK_DIR/liquid-glass-audit"
+
+      - name: Upload Liquid Glass resource audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a12s-liquid-glass-resource-audit
+          path: ${{ env.WORK_DIR }}/liquid-glass-audit/
+          if-no-files-found: warn
+
       - name: Add china smart manager - ${{ inputs.ADD_CHINA_SMART_MANAGER }}
         run: |
           source "$(pwd)/scripts/ProjectDozG.sh"
