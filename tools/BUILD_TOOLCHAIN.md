@@ -54,3 +54,10 @@ complete CI build and device testing.
 
 This stage is only about build prerequisites and diagnostics. It does not edit
 donor firmware or apply the Liquid Glass UI.
+
+## Automated smoke test
+
+The separate `toolchain-preflight.yml` workflow checks the build environment and
+bundled utilities without downloading Samsung firmware or building a ROM. It
+runs on matching pushes to the project branch and can also be started manually
+from the GitHub Actions page.
