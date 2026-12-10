@@ -81,3 +81,19 @@ These are general support statements, not proof of exact RMX5264 behavior.
 ### Current decision
 
 Do not generate a fake .theme archive or claim Theme Store compatibility without a verified package schema and import route. Continue investigating the actual RMX5264 Theme Store/Flux capabilities and publicly documented package formats. Keep all work inside the no-root/no-bootloader-unlock scope.
+
+
+## Third-party ColorOS 17 theme-engine research (unofficial)
+
+Inspected the public repository YL1526/ColorOS17-Theme-Studio:
+https://github.com/YL1526/ColorOS17-Theme-Studio
+
+Its README and source describe a builder that starts from an existing real ColorOS 17 .theme file, then modifies colors, wallpapers, icons, and selected interface images before repacking. The documented archive model is a ZIP container with themeInfo.xml and nested ZIP subpackages; the SystemUI subpackage may contain Quick Settings, notification, and volume-panel image/color resources. This is useful structural evidence, but it is an unofficial implementation based on the author's reverse-engineered theme sample, not an OPPO/realme specification.
+
+Critical limitation: the builder requires a valid theme template. It does not establish that a new package can be generated from scratch or that a package for another model/region will import on RMX5264. Its README's import directions are not treated as verified for this device. The inspected repository did not expose a LICENSE file (LICENSE path returned 404), so its implementation is not being copied into this project; this project uses independently authored inspection code and public-format observations only.
+
+### Resulting engineering direction
+
+1. Build an independent, read-only inspector for the outer theme ZIP and nested package ZIPs. This has now been implemented in tools/inspect_theme.py.
+2. Add tests using synthetic ZIP fixtures so the inspector can be validated without a proprietary or device-specific theme file.
+3. Do not claim a buildable/installable Liquid Glass theme until a lawful compatible template and the RMX5264 import path are established.
